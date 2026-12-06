@@ -2,9 +2,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Shosta.Functions.Domain.Dtos.Media;
 using Shosta.Functions.Domain.Interfaces;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Jpeg;
-using SixLabors.ImageSharp.Processing;
+using Shosta.Functions.Infrastructure.Imaging;
 
 namespace Shosta.Functions.Infrastructure.Services;
 
@@ -42,7 +40,7 @@ public sealed class SponsorsService(IStorageService storageService, ILoggerFacto
         {
             foreach (var file in files)
             {
-                processed.Add(await ResizeToSquareAsync(file, cancellationToken));
+                processed.Add(ResizeToSquare(file));
             }
 
             var uploadResult = await storageService.UploadFilesAsync(processed, SponsorsDirectory, cancellationToken);
@@ -136,27 +134,13 @@ public sealed class SponsorsService(IStorageService storageService, ILoggerFacto
     }
 
     /// <summary>
-    /// Resizes and centre-crops the uploaded image to a fixed <see cref="LogoSize"/>x<see cref="LogoSize"/>
-    /// square and re-encodes it as JPEG. The returned upload owns a fresh stream that the caller disposes.
+    /// Fits the uploaded image, whole, in a fixed <see cref="LogoSize"/>x<see cref="LogoSize"/> square on a white
+    /// background and re-encodes it as JPEG. A logo is never cropped: a wide or tall logo gets white margins.
+    /// The returned upload owns a fresh stream that the caller disposes.
     /// </summary>
-    private async Task<StorageFileUpload> ResizeToSquareAsync(
-        StorageFileUpload file,
-        CancellationToken cancellationToken)
+    private StorageFileUpload ResizeToSquare(StorageFileUpload file)
     {
-        file.Content.Position = 0;
-
-        using var image = await Image.LoadAsync(file.Content, cancellationToken);
-
-        image.Mutate(ctx => ctx.Resize(new ResizeOptions
-        {
-            Size = new Size(LogoSize, LogoSize),
-            Mode = ResizeMode.Crop,
-            Position = AnchorPositionMode.Center
-        }));
-
-        var output = new MemoryStream();
-        await image.SaveAsJpegAsync(output, new JpegEncoder { Quality = 90 }, cancellationToken);
-        output.Position = 0;
+        var output = JpegImages.FitInWhiteSquare(file.Content, LogoSize);
 
         var fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}.jpg";
         _logger.LogInformation("Resized sponsor logo {FileName} to {Size}px square.", fileName, LogoSize);

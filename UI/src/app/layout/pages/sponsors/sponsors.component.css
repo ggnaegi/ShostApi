@@ -12,7 +12,7 @@
 .sponsor-card img {
   width: 100%; /* Make the image expand to the full width of the card */
   height: auto; /* Maintain aspect ratio */
-  object-fit: cover; /* Ensures the image covers the designated area properly */
+  object-fit: contain; /* Logos are shown whole, never cropped */
 }
 
 #sponsors-section h2 {
