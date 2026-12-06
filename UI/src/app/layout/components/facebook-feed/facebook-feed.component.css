@@ -38,9 +38,19 @@
   color: #be3d59;
 }
 
+/* Measured by the component to size the plugin; its height is reserved before the iframe is added. */
+.facebook-feed-body {
+  width: 100%;
+  min-width: 0;
+  height: 700px;
+}
+
+/* The plugin is never wider than 500px: the iframe follows it, centred in a wider column. */
 .facebook-feed-frame {
   display: block;
   width: 100%;
+  max-width: 500px;
   height: 700px;
+  margin: 0 auto;
   border: 0;
 }
