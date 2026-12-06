@@ -197,6 +197,12 @@ public class Gallery(
             var logo = await galleryService.UploadFlyerAsync(year, form.Files[0], executionContext.CancellationToken);
             return await WriteLogo(req, logo);
         }
+        catch (InvalidDataException ex)
+        {
+            // Not an image, or an image too large: the message says which.
+            _logger.LogWarning(ex, "Flyer refused for year {Year}.", year);
+            return await Error(req, HttpStatusCode.BadRequest, ex.Message);
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Flyer upload failed for year {Year}.", year);

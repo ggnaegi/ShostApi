@@ -68,7 +68,7 @@ public sealed class GalleryService(IStorageService storageService, ILoggerFactor
         CancellationToken cancellationToken = default)
     {
         // Normalise the flyer to a JPEG named {year}.jpg so it overwrites any previous flyer for the year.
-        using var jpeg = JpegImages.ToJpeg(file.Content);
+        using var jpeg = JpegImages.ToJpeg(file.Content, cancellationToken);
 
         var upload = new StorageFileUpload($"{year}.jpg", jpeg);
         var uploadResult = await storageService.UploadFilesAsync([upload], FlyersDirectory, cancellationToken);

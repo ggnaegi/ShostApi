@@ -40,7 +40,7 @@ public sealed class SponsorsService(IStorageService storageService, ILoggerFacto
         {
             foreach (var file in files)
             {
-                processed.Add(ResizeToSquare(file));
+                processed.Add(ResizeToSquare(file, cancellationToken));
             }
 
             var uploadResult = await storageService.UploadFilesAsync(processed, SponsorsDirectory, cancellationToken);
@@ -138,9 +138,9 @@ public sealed class SponsorsService(IStorageService storageService, ILoggerFacto
     /// background and re-encodes it as JPEG. A logo is never cropped: a wide or tall logo gets white margins.
     /// The returned upload owns a fresh stream that the caller disposes.
     /// </summary>
-    private StorageFileUpload ResizeToSquare(StorageFileUpload file)
+    private StorageFileUpload ResizeToSquare(StorageFileUpload file, CancellationToken cancellationToken)
     {
-        var output = JpegImages.FitInWhiteSquare(file.Content, LogoSize);
+        var output = JpegImages.FitInWhiteSquare(file.Content, LogoSize, cancellationToken);
 
         var fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}.jpg";
         _logger.LogInformation("Resized sponsor logo {FileName} to {Size}px square.", fileName, LogoSize);
