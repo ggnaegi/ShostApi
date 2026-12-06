@@ -97,6 +97,12 @@ public class Sponsors(
             var config = await sponsorsService.AddLogosAsync(form.Files, executionContext.CancellationToken);
             return await WriteConfig(req, config);
         }
+        catch (InvalidDataException ex)
+        {
+            // Not an image, or an image too large: the message says which. No logo of the request is stored.
+            _logger.LogWarning(ex, "Sponsor logo refused.");
+            return await Error(req, HttpStatusCode.BadRequest, ex.Message);
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Sponsor logo upload failed.");

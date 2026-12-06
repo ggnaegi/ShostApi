@@ -2,8 +2,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Shosta.Functions.Domain.Dtos.Media;
 using Shosta.Functions.Domain.Interfaces;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Jpeg;
+using Shosta.Functions.Infrastructure.Imaging;
 
 namespace Shosta.Functions.Infrastructure.Services;
 
@@ -69,12 +68,7 @@ public sealed class GalleryService(IStorageService storageService, ILoggerFactor
         CancellationToken cancellationToken = default)
     {
         // Normalise the flyer to a JPEG named {year}.jpg so it overwrites any previous flyer for the year.
-        file.Content.Position = 0;
-        using var image = await Image.LoadAsync(file.Content, cancellationToken);
-
-        using var jpeg = new MemoryStream();
-        await image.SaveAsJpegAsync(jpeg, new JpegEncoder { Quality = 90 }, cancellationToken);
-        jpeg.Position = 0;
+        using var jpeg = JpegImages.ToJpeg(file.Content, cancellationToken);
 
         var upload = new StorageFileUpload($"{year}.jpg", jpeg);
         var uploadResult = await storageService.UploadFilesAsync([upload], FlyersDirectory, cancellationToken);

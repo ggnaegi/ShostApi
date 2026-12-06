@@ -38,9 +38,22 @@
   color: #be3d59;
 }
 
+/* Measured by the component to size the plugin; its height is reserved before the iframe is added. In a column
+   narrower than the plugin's minimum width (180px), the plugin scrolls sideways instead of being cut. */
+.facebook-feed-body {
+  width: 100%;
+  min-width: 0;
+  height: 700px;
+  overflow-x: auto;
+}
+
+/* The plugin is between 180px and 500px wide: the iframe follows it, centred in a wider column. */
 .facebook-feed-frame {
   display: block;
   width: 100%;
+  min-width: 180px;
+  max-width: 500px;
   height: 700px;
+  margin: 0 auto;
   border: 0;
 }
